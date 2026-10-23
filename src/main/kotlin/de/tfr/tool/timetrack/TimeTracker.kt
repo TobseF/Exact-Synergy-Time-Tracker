@@ -2,6 +2,7 @@ package de.tfr.tool.timetrack
 
 import org.openqa.selenium.By
 import org.openqa.selenium.JavascriptExecutor
+import org.openqa.selenium.Keys
 import org.openqa.selenium.WebDriver
 import org.openqa.selenium.WebElement
 import org.openqa.selenium.chrome.ChromeDriver
@@ -154,7 +155,10 @@ private fun verify(
         )
         val matchingRow = tableRows.firstOrNull { row ->
             row.findElements(By.tagName("td")).getOrNull(4)?.text?.contains(day) == true
-        } ?: throw RuntimeException("Day $day not found in result table after saving!")
+        }
+        if(matchingRow == null){
+            throw RuntimeException("Day $day not found in result table after saving!")
+        }
 
         // 2. Check the checkbox for the row matching the tracked date
         val checkbox = matchingRow.findElement(By.cssSelector("input[name='List\$chkTick']"))
@@ -211,6 +215,9 @@ private fun submitDay(
         description.click()
         this.click()
         sleep(500)
+        repeat(10){
+            this.sendKeys(Keys.LEFT)
+        }
         this.sendKeys(date)
         description.click()
     }
